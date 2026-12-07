@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f3f7f2">
+<title>aodnam</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+:root{
+ --green:#477b59;--dark:#315f43;--soft:#e6f0e5;
+ --bg:#f3f7f2;--text:#26372b;--muted:#89968b;
+ --red:#d66c68;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eee8;color:var(--text);font-family:'Prompt',sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:430px;min-height:100vh;margin:auto;background:var(--bg);position:relative;padding-bottom:110px;overflow:hidden}
+header{padding:25px 22px 13px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:700;color:var(--dark)}
+.brand span{color:#91b18f}
+.header-date{font-size:11px;color:var(--muted);background:white;padding:8px 12px;border-radius:20px}
+.page{display:none;padding:8px 20px 25px;animation:fade .25s}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h2,h3,p{margin-top:0}
+.greeting{margin:8px 2px 18px}
+.greeting h2{font-size:21px;margin-bottom:3px}
+.greeting p,.sub{font-size:12px;color:var(--muted);margin-bottom:0}
+.balance{background:linear-gradient(135deg,#426f50,#719b76);color:white;border-radius:25px;padding:25px 22px;margin-bottom:15px;box-shadow:0 10px 25px #426f5026}
+.balance small{opacity:.8}
+.balance strong{display:block;font-size:35px;margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.stat,.card,.summary-card{background:white;border-radius:22px;padding:18px;box-shadow:0 7px 25px #315f4310}
+.stat{min-height:100px}
+.stat small,.summary-card small{color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:21px;margin-top:6px}
+.income{color:var(--green)}.expense{color:var(--red)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}
+.section-head h3{font-size:15px;margin:0}
+.link{border:0;background:none;color:var(--green);font-size:11px}
+.empty{text-align:center;padding:28px 8px;color:var(--muted);font-size:12px}
+.empty b{display:block;font-size:28px;margin-bottom:8px}
+.title{font-size:21px;margin:10px 0 4px}
+.sub{margin-bottom:18px}
+.record{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #edf1ec}
+.record:last-child{border:0}
+.record-icon{width:40px;height:40px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:18px}
+.record-icon.out{background:#f9eae8}
+.record-info{flex:1;min-width:0}
+.record-info strong{display:block;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record-info small{font-size:10px;color:var(--muted)}
+.record-amount{font-size:12px;font-weight:600;white-space:nowrap}
+.filters{display:flex;gap:8px;overflow:auto;margin-bottom:12px}
+.filter{border:1px solid #e5ece4;background:white;color:#718074;border-radius:25px;padding:8px 15px;font-size:11px;white-space:nowrap}
+.filter.active{background:var(--green);color:white;border-color:var(--green)}
+.summary-card{margin-bottom:12px}
+.summary-card strong{display:block;font-size:25px;margin-top:7px}
+.summary-total{background:linear-gradient(135deg,#426f50,#719b76);color:white}
+.summary-total small{color:#e2eee2}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #edf1ec;font-size:12px}
+.setting-row:last-child{border:0}
+.action{border:0;background:var(--soft);color:var(--dark);border-radius:12px;padding:8px 12px;font-size:11px}
+.qrbox{text-align:center;border:1px dashed #b8cbb8;padding:18px;border-radius:18px;color:var(--muted);font-size:11px}
+.qrbox img{max-width:190px;max-height:190px;display:block;margin:0 auto 10px}
+
+/* เมนูล่าง */
+.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 30px);max-width:400px;height:76px;border-radius:30px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;background:#ffffffd9;backdrop-filter:blur(22px);border:1px solid white;box-shadow:0 9px 30px #29492e20;z-index:20}
+.indicator{position:absolute;top:7px;left:6px;width:calc((100% - 12px)/5);height:60px;border-radius:28px;background:linear-gradient(145deg,#eaf3e9,#dcebdc);box-shadow:inset 0 1px 3px white,0 3px 9px #355c3d14;pointer-events:none;transition:transform .48s cubic-bezier(.22,1,.36,1)}
+.nav-btn{height:60px;border:0;background:transparent;color:#8c998e;border-radius:25px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:9px;position:relative;z-index:1}
+.nav-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{color:var(--dark);font-weight:600}
+.nav-btn.add{transform:translateY(-5px);color:var(--green)}
+.nav-btn.add svg{width:34px;height:34px;stroke-width:1.8}
+
+/* หน้าต่างเพิ่มรายการ */
+.overlay{position:fixed;inset:0;background:#1a2b1f66;z-index:50;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.sheet{width:100%;max-width:430px;background:#f8faf7;border-radius:30px 30px 0 0;padding:13px 22px 30px;max-height:94vh;overflow-y:auto;animation:up .3s}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.handle{width:40px;height:4px;background:#d5ded4;border-radius:10px;margin:0 auto 18px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.sheet-head h2{font-size:19px;margin:0}
+.close{border:0;background:#e9f0e8;width:34px;height:34px;border-radius:50%;font-size:19px;color:var(--dark)}
+.type-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#eaf0e8;padding:4px;border-radius:16px;margin-bottom:17px}
+.type-tabs button{border:0;border-radius:13px;background:transparent;color:#78867a;padding:10px 3px;font-size:11px}
+.type-tabs button.active{background:var(--green);color:white}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;color:#68796b;margin:0 0 6px 2px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #e0e8df;background:white;border-radius:15px;padding:12px;font-size:13px;outline:none;color:var(--text)}
+.field textarea{min-height:65px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#8eaf91}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pos-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px}
+.pos-tabs button{border:0;border-radius:18px;padding:14px 5px;background:#f0f0f0;color:#555;font-size:13px}
+.pos-tabs button.active{background:var(--green);color:white}
+.price-box{background:#f0f0f0;border-radius:25px;text-align:center;padding:20px;margin-bottom:20px;color:#666}
+.price-box small{font-size:12px}
+.price-box strong{display:block;color:#4e9870;font-size:34px;margin-top:3px}
+.field-title{font-size:16px;font-weight:600;margin:20px 0 12px}
+.weights{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.weight-btn{border:2px solid #ddd;background:#f1f1f1;border-radius:25px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#111}
+.weight-btn strong{font-size:30px}
+.weight-btn span{font-size:15px;color:#666}
+.weight-btn.active{background:var(--green);border-color:#4f9b72;color:white}
+.weight-btn.active span{color:#e0f0e4}
+.other-weight{width:100%;margin-top:12px;border:2px solid #ddd;background:#f1f1f1;border-radius:22px;padding:16px;font-weight:600}
+.result-line{border-top:1px solid #e0e0e0;margin-top:22px;padding-top:18px}
+.result-line div{display:flex;justify-content:space-between;margin:8px 0;font-size:13px;color:#666}
+.result-line strong{color:#111}
+.total-line{font-size:27px!important;color:#4e9870!important;font-weight:600}
+.pay-card{background:#f0f0f0;border-radius:25px;padding:18px;margin:14px 0}
+.pay-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0}
+.pay-tabs button{border:0;border-radius:25px;padding:12px;background:#e7e7e7;color:#777}
+.pay-tabs button.active{background:white;color:#111}
+.change-box{background:var(--green);color:white;padding:18px;border-radius:23px;margin:14px 0}
+.change-box small{color:#dcefe1}
+.change-box strong{display:block;font-size:30px;margin-top:3px}
+.primary{width:100%;border:0;border-radius:18px;background:var(--green);color:white;padding:15px;font-size:14px;font-weight:500;margin-top:7px}
+.primary:disabled{background:#ddd;color:#999}
+.secondary{width:100%;border:1px solid #ddd;background:transparent;border-radius:18px;padding:13px;color:#666;margin-top:10px}
+.note{text-align:center;color:#929b92;font-size:10px;margin-top:14px}
+@media(min-width:500px){.overlay{align-items:center}.sheet{border-radius:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">aod<span>nam</span></div>
+ <div class="header-date" id="headerDate"></div>
+</header>
+
+<section class="page active" id="homePage">
+ <div class="greeting"><h2>ภาพรวมร้าน 🌿</h2><p>สรุปความเคลื่อนไหวของร้านวันนี้</p></div>
+ <div class="balance"><small>ยอดคงเหลือทั้งหมด</small><strong id="homeBalance">฿0.00</strong></div>
+ <div class="stats">
+  <div class="stat"><small>รายรับวันนี้</small><strong class="income" id="todayIncome">฿0.00</strong></div>
+  <div class="stat"><small>รายจ่ายวันนี้</small><strong class="expense" id="todayExpense">฿0.00</strong></div>
+ </div>
+ <div class="section-head"><h3>รายการล่าสุด</h3><button class="link" onclick="go('records')">ดูทั้งหมด →</button></div>
+ <div class="card" id="homeRecords"></div>
+</section>
+
+<section class="page" id="recordsPage">
+ <h2 class="title">รายการทั้งหมด</h2><p class="sub">ประวัติรายรับและรายจ่าย</p>
+ <div class="filters">
+  <button class="filter active" onclick="filterRecords('all',this)">ทั้งหมด</button>
+  <button class="filter" onclick="filterRecords('sale',this)">ขายของ</button>
+  <button class="filter" onclick="filterRecords('other',this)">รายรับอื่น ๆ</button>
+  <button class="filter" onclick="filterRecords('expense',this)">รายจ่าย</button>
+ </div>
+ <div id="allRecords"></div>
+</section>
+
+<section class="page" id="summaryPage">
+ <h2 class="title">สรุปยอด</h2><p class="sub">ภาพรวมบัญชีของร้าน</p>
+ <div class="summary-card summary-total"><small>ยอดคงเหลือทั้งหมด</small><strong id="sumBalance">฿0.00</strong></div>
+ <div class="summary-card"><small>รายรับจากการขาย</small><strong class="income" id="sumSale">฿0.00</strong></div>
+ <div class="summary-card"><small>รายรับอื่น ๆ</small><strong class="income" id="sumOther">฿0.00</strong></div>
+ <div class="summary-card"><small>รายจ่ายทั้งหมด</small><strong class="expense" id="sumExpense">฿0.00</strong></div>
+ <div class="summary-card"><small>จำนวนรายการ</small><strong id="sumCount">0 รายการ</strong></div>
+</section>
+
+<section class="page" id="settingsPage">
+ <h2 class="title">ตั้งค่า</h2><p class="sub">จัดการข้อมูล aodnam</p>
+ <div class="card">
+  <div class="setting-row"><span>ชื่อร้าน</span><b>aodnam</b></div>
+  <div class="setting-row"><span>QR Code รับเงิน</span><button class="action" onclick="document.getElementById('qrFile').click()">เลือกรูปภาพ</button></div>
+  <input hidden type="file" id="qrFile" accept="image/*" onchange="saveQR(event)">
+  <div class="qrbox" id="qrBox">ยังไม่มี QR Code</div>
+ </div>
+ <div class="card">
+  <div class="setting-row"><span>ราคาขายต่อกิโลกรัม</span><b>฿50</b></div>
+  <div class="setting-row"><span>ส่งออกข้อมูล</span><button class="action" onclick="exportCSV()">ดาวน์โหลด CSV</button></div>
+  <div class="setting-row"><span>ลบข้อมูลทั้งหมด</span><button class="action" style="background:#f9eae8;color:#bd625d" onclick="clearAll()">ลบข้อมูล</button></div>
+ </div>
+</section>
+
+<nav class="bottom-nav">
+ <span class="indicator" id="indicator"></span>
+ <button class="nav-btn active" data-page="home" onclick="go('home')">
+  <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/></svg>หน้าหลัก
+ </button>
+ <button class="nav-btn" data-page="records" onclick="go('records')">
+  <svg viewBox="0 0 24 24"><path d="M7 3.5h7l5 5V21H5V3.5zM14 3.5V9h5M8.5 13h7M8.5 16.5h7"/></svg>รายการ
+ </button>
+ <button class="nav-btn add" onclick="openEntry()">
+  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เพิ่มรายการ
+ </button>
+ <button class="nav-btn" data-page="summary" onclick="go('summary')">
+  <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>สรุปยอด
+ </button>
+ <button class="nav-btn" data-page="settings" onclick="go('settings')">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 15 21 16l-2 4-2-1-2 1-1 2h-4l-1-2-2-1-2 1-2-4 2-1v-3l-2-1 2-4 2 1 2-1 1-2h4l1 2 2 1 2-1 2 4-2 1z" transform="translate(0 -1) scale(.95)"/></svg>ตั้งค่า
+ </button>
+</nav>
+</div>
+
+<div class="overlay" id="overlay" onclick="outsideClose(event)">
+<div class="sheet">
+ <div class="handle"></div>
+ <div class="sheet-head"><h2>เพิ่มรายการ</h2><button class="close" onclick="closeEntry()">×</button></div>
+
+ <div class="type-tabs">
+  <button id="tabSale" class="active" onclick="setMode('sale')">ขายของ</button>
+  <button id="tabOther" onclick="setMode('other')">รายรับอื่น ๆ</button>
+  <button id="tabExpense" onclick="setMode('expense')">รายจ่าย</button>
+ </div>
+
+ <div id="salePanel">
+  <div class="pos-tabs">
+   <button class="active" id="stepWeight" onclick="showStep(1)">01 น้ำหนัก</button>
+   <button id="stepPay" onclick="showStep(2)">02 ชำระเงิน</button>
+  </div>
+
+  <div id="weightPanel">
+   <div class="price-box"><small>ราคาขายต่อกิโลกรัม</small><strong>฿50</strong></div>
+   <div class="field-title">เลือกน้ำหนัก</div>
+   <div class="weights" id="weights">
+    <button class="weight-btn active" data-weight="1" onclick="chooseWeight(1,this)"><strong>1 กก.</strong></button>
+    <button class="weight-btn" data-weight="2" onclick="chooseWeight(2,this)"><strong>2 กก.</strong></button>
+    <button class="weight-btn" data-weight="3" onclick="chooseWeight(3,this)"><strong>3 กก.</strong></button>
+    <button class="weight-btn" data-weight="4" onclick="chooseWeight(4,this)"><strong>4 กก.</strong></button>
+    <button class="weight-btn" data-weight="5" onclick="chooseWeight(5,this)"><strong>5 กก.</strong></button>
+   </div>
+   <button class="other-weight" onclick="customWeight()">＋ น้ำหนักอื่น ๆ</button>
+   <div class="field" id="customWeightField" style="display:none;margin-top:12px">
+    <label>กรอกน้ำหนัก (กิโลกรัม)</label>
+    <input id="customWeightInput" type="number" min="0.01" step="0.01" placeholder="เช่น 1.5" oninput="updateSale()">
+   </div>
+   <div class="result-line">
+    <div><span>น้ำหนัก</span><strong id="weightLabel">1 กก.</strong></div>
+    <div class="total-line"><span>ยอดขาย</span><strong id="saleTotal">฿50.00</strong></div>
+   </div>
+   <button class="primary" onclick="showStep(2)">ไปหน้าชำระเงิน →</button>
+  </div>
+
+  <div id="payPanel" style="display:none">
+   <h3 class="field-title">รายละเอียดการขาย</h3>
+   <div class="pay-card">
+    <div style="font-size:13px;color:#666">น้ำหนัก <b id="payWeight" style="color:#111">1 กก.</b></div>
+    <div style="font-size:13px;color:#666;margin-top:10px">ยอดก่อนลด <b id="beforeDiscount" style="color:#111">฿50.00</b></div>
+    <div class="field" style="margin-top:14px">
+     <label>ส่วนลด (บาท)</label><input id="discount" type="number" min="0" value="0" oninput="updateSale()">
+    </div>
+    <hr style="border:0;border-top:1px solid #ddd">
+    <div style="font-size:28px;color:#4e9870;font-weight:600" id="netTotal">฿50.00</div>
+    <small style="color:#666">ยอดสุทธิ</small>
+   </div>
+   <div class="pay-tabs">
+    <button id="cashBtn" class="active" onclick="setPayment('cash')">เงินสด</button>
+    <button id="transferBtn" onclick="setPayment('transfer')">โอนเงิน</button>
+   </div>
+   <div class="field">
+    <label id="receivedLabel">จำนวนเงินที่รับมา (บาท)</label>
+    <input id="received" type="number" min="0" step="0.01" placeholder="กรอกจำนวนเงิน" oninput="updateChange()">
+   </div>
+   <div class="change-box"><small id="changeLabel">เงินทอน</small><strong id="changeAmount">฿50.00</strong></div>
+   <button class="primary" id="finishSale" onclick="finishSale()" disabled>เสร็จสิ้นการขาย</button>
+   <button class="secondary" onclick="showStep(1)">ย้อนกลับ</button>
+   <div class="note">ตัวอย่างทดลอง · บันทึกประวัติการขาย</div>
+  </div>
+ </div>
+
+ <form id="manualForm" style="display:none">
+  <div class="field"><label id="manualDetailLabel">รายละเอียด</label><input id="manualDetail" placeholder="กรอกรายละเอียด" required></div>
+  <div class="field"><label>จำนวนเงิน (บาท)</label><input id="manualAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+  <div class="field"><label>ช่องทาง</label><select id="manualPayment"><option value="cash">เงินสด</option><option value="transfer">โอนเงิน</option></select></div>
+  <div class="field"><label>หมายเหตุ (ไม่บังคับ)</label><textarea id="manualNote" placeholder="รายละเอียดเพิ่มเติม"></textarea></div>
+  <button class="primary" type="submit">บันทึกรายการ</button>
+ </form>
+</div>
+</div>
+
+<script>
+const KEY='aodnam_records_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+let mode='sale',weight=1,payment='cash',step=1,custom=false,filter='all';
+
+const $=id=>document.getElementById(id);
+const money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const now=()=>{let d=new Date();return {date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}};
+const dateText=s=>new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render();}
+function totals(){
+ let sale=0,other=0,expense=0;
+ records.forEach(r=>{if(r.type==='sale'||r.type==='income')sale+=Number(r.amount);else if(r.type==='other')other+=Number(r.amount);else expense+=Number(r.amount)});
+ return {sale,other,expense,balance:sale+other-expense};
+}
+function render(){
+ const t=totals(),today=now().date,todayRows=records.filter(r=>r.date===today);
+ $('homeBalance').textContent=money(t.balance);
+ $('todayIncome').textContent=money(todayRows.filter(r=>r.type!=='expense').reduce((s,r)=>s+Number(r.amount),0));
+ $('todayExpense').textContent=money(todayRows.filter(r=>r.type==='expense').reduce((s,r)=>s+Number(r.amount),0));
+ $('sumBalance').textContent=money(t.balance);$('sumSale').textContent=money(t.sale);
+ $('sumOther').textContent=money(t.other);$('sumExpense').textContent=money(t.expense);
+ $('sumCount').textContent=records.length+' รายการ';
+ const latest=[...records].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,5);
+ $('homeRecords').innerHTML=latest.length?latest.map(recordHTML).join(''):'<div class="empty"><b>🌱</b>ยังไม่มีรายการในตอนนี้</div>';
+ renderRecords();
+}
+function recordHTML(r){
+ const out=r.type==='expense',label=r.type==='sale'?'ขายของ':r.type==='other'?'รายรับอื่น ๆ': 'รายจ่าย';
+ const icon=r.type==='sale'?'⚖️':r.type==='other'?'＋':'−';
+ const detail=r.weight?`${escapeHTML(r.detail)} · ${r.weight} กก.`:escapeHTML(r.detail);
+ return `<div class="record"><div class="record-icon ${out?'out':''}">${icon}</div><div class="record-info"><strong>${detail}</strong><small>${label} · ${dateText(r.date)} ${r.time} · ${r.payment==='transfer'?'โอนเงิน':'เงินสด'}</small></div><div class="record-amount ${out?'expense':'income'}">${out?'-':'+'}${money(r.amount)}</div></div>`;
+}
+function renderRecords(){
+ let rows=[...records].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ if(filter==='sale')rows=rows.filter(r=>r.type==='sale'||r.type==='income');
+ if(filter==='other')rows=rows.filter(r=>r.type==='other');
+ if(filter==='expense')rows=rows.filter(r=>r.type==='expense');
+ $('allRecords').innerHTML=rows.length?rows.map(r=>`<div class="card" style="margin-bottom:10px">${recordHTML(r)}${r.note?`<small style="color:#999">${escapeHTML(r.note)}</small>`:''}<div style="text-align:right;margin-top:8px"><button class="action" onclick="deleteRecord('${r.id}')">ลบรายการ</button></div></div>`).join(''):'<div class="card empty"><b>🌱</b>ยังไม่มีรายการ</div>';
+}
+function filterRecords(f,btn){filter=f;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderRecords();}
+function go(page){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ $(page+'Page').classList.add('active');
+ document.querySelectorAll('.nav-btn[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ const pos={home:0,records:1,summary:3,settings:4};
+ $('indicator').style.transform=`translateX(${pos[page]*100}%)`;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openEntry(){
+ $('overlay').classList.add('show');setMode('sale');
+}
+function closeEntry(){$('overlay').classList.remove('show')}
+function outsideClose(e){if(e.target===$('overlay'))closeEntry()}
+function setMode(m){
+ mode=m;
+ ['sale','other','expense'].forEach(x=>$('tab'+(x==='sale'?'Sale':x==='other'?'Other':'Expense')).classList.toggle('active',x===m));
+ $('salePanel').style.display=m==='sale'?'block':'none';
+ $('manualForm').style.display=m==='sale'?'none':'block';
+ $('manualDetailLabel').textContent=m==='other'?'รายละเอียดรายรับอื่น ๆ':'รายละเอียดรายจ่าย';
+ $('manualDetail').placeholder=m==='other'?'เช่น เงินที่ได้รับ':'เช่น ซื้ออาหาร / ซื้อของ';
+}
+function showStep(n){
+ step=n;
+ $('weightPanel').style.display=n===1?'block':'none';
+ $('payPanel').style.display=n===2?'block':'none';
+ $('stepWeight').classList.toggle('active',n===1);
+ $('stepPay').classList.toggle('active',n===2);
+ if(n===2){updateSale();$('received').focus();}
+}
+function chooseWeight(n,btn){
+ custom=false;weight=n;$('customWeightField').style.display='none';
+ document.querySelectorAll('.weight-btn').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');updateSale();
+}
+function customWeight(){
+ custom=true;document.querySelectorAll('.weight-btn').forEach(x=>x.classList.remove('active'));
+ $('customWeightField').style.display='block';$('customWeightInput').focus();updateSale();
+}
+function getWeight(){return custom?Number($('customWeightInput').value)||0:weight}
+function updateSale(){
+ const w=getWeight(),before=w*50;
+ const discount=Math.max(0,Number($('discount').value)||0);
+ const net=Math.max(0,before-discount);
+ $('weightLabel').textContent=w+' กก.';$('saleTotal').textContent=money(before);
+ $('payWeight').textContent=w+' กก.';$('beforeDiscount').textContent=money(before);
+ $('netTotal').textContent=money(net);updateChange();
+}
+function setPayment(p){
+ payment=p;$('cashBtn').classList.toggle('active',p==='cash');
+ $('transferBtn').classList.toggle('active',p==='transfer');
+ $('receivedLabel').textContent=p==='cash'?'จำนวนเงินที่รับมา (บาท)':'จำนวนเงินที่โอนมา (บาท)';
+ $('changeLabel').textContent=p==='cash'?'เงินทอน':'เงินเกิน';
+ $('received').value='';updateChange();
+}
+function updateChange(){
+ const w=getWeight(),net=Math.max(0,w*50-Math.max(0,Number($('discount').value)||0));
+ const received=Number($('received').value)||0;
+ $('changeAmount').textContent=money(Math.max(0,received-net));
+ $('finishSale').disabled=received<net||net<=0||w<=0;
+}
+function resetSaleForm(){
+ weight=1;payment='cash';custom=false;
+ $('customWeightField').style.display='none';
+ $('customWeightInput').value='';
+ $('discount').value='0';
+ $('received').value='';
+ document.querySelectorAll('.weight-btn').forEach(x=>{
+  x.classList.toggle('active',x.dataset.weight==='1');
+ });
+ $('cashBtn').classList.add('active');
+ $('transferBtn').classList.remove('active');
+ $('receivedLabel').textContent='จำนวนเงินที่รับมา (บาท)';
+ $('changeLabel').textContent='เงินทอน';
+ showStep(1);
+ updateSale();
+}
+function finishSale(){
+ const w=getWeight(),discount=Math.max(0,Number($('discount').value)||0);
+ const amount=Math.max(0,w*50-discount),received=Number($('received').value)||0;
+ if(w<=0||amount<=0||received<amount){alert('กรุณาตรวจสอบน้ำหนักและจำนวนเงิน');return;}
+ const time=now();
+ records.push({id:String(Date.now()),type:'sale',detail:'ขายสินค้า',weight:w,amount,payment,received,change:received-amount,discount,date:time.date,time:time.time});
+ persist();
+ resetSaleForm();
+}
+$('manualForm').addEventListener('submit',e=>{
+ e.preventDefault();const amount=Number($('manualAmount').value);
+ if(amount<=0)return alert('กรุณากรอกจำนวนเงินให้ถูกต้อง');
+ const time=now();
+ records.push({id:String(Date.now()),type:mode,detail:$('manualDetail').value.trim(),amount,payment:$('manualPayment').value,note:$('manualNote').value.trim(),date:time.date,time:time.time});
+ persist();$('manualForm').reset();closeEntry();go('home');
+});
+function deleteRecord(id){
+ if(!confirm('ต้องการลบรายการนี้ใช่ไหม?'))return;
+ records=records.filter(r=>r.id!==id);persist();
+}
+function clearAll(){
+ if(!confirm('ต้องการลบข้อมูลทั้งหมดใช่ไหม?'))return;
+ records=[];persist();
+}
+function saveQR(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{try{localStorage.setItem('aodnam_qr',ev.target.result);showQR()}catch(err){alert('รูปใหญ่เกินไป กรุณาเลือกรูปที่เล็กลง')}};
+ reader.readAsDataURL(f);
+}
+function showQR(){
+ const qr=localStorage.getItem('aodnam_qr');
+ $('qrBox').innerHTML=qr?`<img src="${qr}" alt="QR Code"><span>QR Code รับเงินของร้าน</span>`:'ยังไม่มี QR Code';
+}
+function exportCSV(){
+ if(!records.length)return alert('ยังไม่มีข้อมูล');
+ const rows=[['วันที่','เวลา','ประเภท','รายละเอียด','น้ำหนัก','จำนวนเงิน','ช่องทาง','หมายเหตุ'],...records.map(r=>[r.date,r.time,r.type,r.detail,r.weight||'',r.amount,r.payment,r.note||''])];
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='aodnam.csv';a.click();URL.revokeObjectURL(url);
+}
+$('headerDate').textContent=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+showQR();render();updateSale();
+</script>
+</body>
+</html>
